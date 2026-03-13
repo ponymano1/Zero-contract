@@ -27,8 +27,9 @@ contract CTokenStorage {
      */
     uint8 public decimals;
 
-    // Maximum borrow rate that can ever be applied (.0005% / block)
-    uint internal constant borrowRateMaxMantissa = 0.0005e16;
+    // Maximum borrow rate that can ever be applied (.0005% / block adjusted for 1s intervals)
+    // Original: 0.0005e16 (5e12) for ~12s blocks. Adjusted to 0.0005e16 / 12 = 0.00004166e16 for 1s accrual intervals.
+    uint internal constant borrowRateMaxMantissa = 0.00004166e16;
 
     // Maximum fraction of interest that can be set aside for reserves
     uint internal constant reserveFactorMaxMantissa = 1e18;
