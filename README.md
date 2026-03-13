@@ -14,3 +14,23 @@ Adjusted `borrowRateMaxMantissa` from `0.0005e16` to `0.00004166e16` (4.166e11) 
 
 **Add Test File:**
 Added `BorrowRateMax.t.sol`
+
+### Issue 2: May Not Be Futureproof
+
+**Files affected:** `Comptroller.sol`, `ComptrollerG7.sol`, `ComptrollerStorage.sol`, `ExponentialNoError.sol`
+
+**Description:**
+The Zoro Protocol uses block.timestamp instead of block.number.
+However, there is a check in the Comptroller._initializeMarket() function which casts the value returned by getBlockNumber() as uint32 and reverts if the value exceeds 32 bits.
+The timestamp currently takes 31 bits, which means that the protocol may experience denial of service in the future when the timestamp exceeds a value that can be represented by a number less than 32 bits
+
+
+**Fix:**
+Upgraded storage types to extend protocol lifespan to year 36812:
+- Changed `CompMarketState.block` from `uint32` to `uint40` (supports timestamps up to 2^40 - 1)
+- Changed `CompMarketState.index` from `uint224` to `uint216` (maintains 256-bit storage slot packing)
+- Added `safe40()` and `safe216()` validation functions
+- Modified the code related to CompMarketState. 
+
+**Test File:**
+Added `CompMarketState.t.sol` with unit tests and fuzz tests
